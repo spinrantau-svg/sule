@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SULE - Sudut Literasi & Pengetahuan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg-light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: #1e293b;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        .book-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (hover: hover) {
+            .book-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        #mobile-menu.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .category-pill {
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        button, a {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigasi -->
+    <nav class="fixed w-full z-[100] glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="bg-blue-900 text-white p-2 rounded-lg flex items-center justify-center w-10 h-10">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <span class="text-xl md:text-2xl font-bold text-blue-900 tracking-tight">SULE</span>
+                </div>
+
+                <div class="hidden md:flex space-x-8 font-medium">
+                    <a href="#home" class="text-blue-900 hover:text-blue-600 transition">Beranda</a>
+                    <a href="#katalog" class="text-slate-600 hover:text-blue-600 transition">Katalog</a>
+                    <a href="#wawasan" class="text-slate-600 hover:text-blue-600 transition">Wawasan</a>
+                    <a href="#tentang" class="text-slate-600 hover:text-blue-600 transition">Tentang</a>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button onclick="openRequestModal()" class="hidden sm:flex border-2 border-blue-900 text-blue-900 px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-50 transition">
+                        Request Buku
+                    </button>
+                    <button class="bg-blue-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-800 transition">
+                        Masuk
+                    </button>
+                    <button id="menu-toggle" class="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="absolute top-16 left-0 w-full bg-white border-b border-slate-100 md:hidden shadow-xl">
+            <div class="px-4 py-6 flex flex-col space-y-4">
+                <a href="#home" class="mobile-link text-lg font-semibold text-slate-800 p-2">Beranda</a>
+                <a href="#katalog" class="mobile-link text-lg font-semibold text-slate-800 p-2">Katalog</a>
+                <a href="#wawasan" class="mobile-link text-lg font-semibold text-slate-800 p-2">Wawasan</a>
+                <a href="#tentang" class="mobile-link text-lg font-semibold text-slate-800 p-2">Tentang</a>
+                <button onclick="openRequestModal()" class="w-full border-2 border-blue-900 text-blue-900 py-3 rounded-xl font-bold">Request Buku</button>
+                <button class="w-full bg-blue-900 text-white py-3 rounded-xl font-bold">Masuk ke Akun</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-28 pb-16 md:pt-40 md:pb-32 hero-gradient text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid md:grid-cols-2 gap-10 md:gap-12 items-center text-center md:text-left">
+                <div class="z-10 order-2 md:order-1">
+                    <span class="inline-block px-4 py-1 bg-blue-500/30 rounded-full text-xs md:text-sm font-medium mb-4 border border-blue-400/30">
+                        Pojok Literasi Setda Tapin
+                    </span>
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4 md:mb-6 serif leading-tight">
+                        Perluas Wawasan,<br>Genggam Masa Depan.
+                    </h1>
+                    <p class="text-base md:text-lg text-blue-100 mb-8 max-w-lg mx-auto md:mx-0 leading-relaxed">
+                        SULE hadir sebagai ruang inspiratif bagi Pegawai di lingkungan Internal Kantor Setda Tapin serta Tamu yang Berkunjung untuk mengakses literasi berkualitas dan informasi terkini.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center md:justify-start gap-4">
+                        <a href="#katalog" class="bg-white text-blue-900 px-8 py-3 rounded-full font-bold hover:bg-blue-50 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20">
+                            Cari Bacaan <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                        <button onclick="openRequestModal()" class="bg-transparent border-2 border-white/30 text-white px-8 py-3 rounded-full font-bold hover:bg-white/10 transition">
+                            Request Buku Baru
+                        </button>
+                    </div>
+                </div>
+                <div class="relative flex justify-center order-1 md:order-2">
+                    <div class="w-56 h-72 md:w-72 md:h-96 bg-white/10 rounded-2xl backdrop-blur-md border border-white/20 transform rotate-3 relative z-10 p-4 md:p-6 shadow-2xl">
+                        <div class="w-full h-full bg-slate-200/20 rounded flex items-center justify-center">
+                            <i class="fas fa-book-reader text-5xl md:text-6xl text-white/50"></i>
+                        </div>
+                    </div>
+                    <div class="absolute -top-10 -right-10 w-48 h-48 md:w-64 md:h-64 bg-yellow-400/20 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-10 -left-10 w-48 h-48 md:w-64 md:h-64 bg-blue-400/20 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kategori Cepat -->
+    <section class="py-6 md:py-12 bg-white sticky top-16 z-40 shadow-sm md:shadow-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto pb-2 gap-3 no-scrollbar">
+                <button class="category-pill px-6 py-2 rounded-full border border-blue-900 bg-blue-900 text-white font-medium text-sm">Semua</button>
+                <button class="category-pill px-6 py-2 rounded-full border border-slate-200 text-slate-600 font-medium text-sm hover:border-blue-900 transition">Regulasi</button>
+                <button class="category-pill px-6 py-2 rounded-full border border-slate-200 text-slate-600 font-medium text-sm hover:border-blue-900 transition">Manajemen</button>
+                <button class="category-pill px-6 py-2 rounded-full border border-slate-200 text-slate-600 font-medium text-sm hover:border-blue-900 transition">Teknologi</button>
+                <button class="category-pill px-6 py-2 rounded-full border border-slate-200 text-slate-600 font-medium text-sm hover:border-blue-900 transition">Motivasi</button>
+                <button class="category-pill px-6 py-2 rounded-full border border-slate-200 text-slate-600 font-medium text-sm hover:border-blue-900 transition">Hobi</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Katalog Terkini -->
+    <section id="katalog" class="py-12 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12 gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-900 serif mb-2">Rekomendasi Bacaan</h2>
+                    <p class="text-slate-500 text-sm md:text-base">Koleksi terpilih untuk menemani waktu istirahat atau menunggu Anda.</p>
+                </div>
+                <a href="#" class="text-blue-700 font-semibold hover:underline text-sm md:text-base flex items-center">
+                    Lihat Semua <i class="fas fa-chevron-right text-[10px] ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+                <!-- Book Cards -->
+                <div class="book-card bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+                    <div class="aspect-[3/4] bg-slate-100 flex items-center justify-center p-4">
+                        <i class="fas fa-book text-3xl md:text-4xl text-slate-300"></i>
+                    </div>
+                    <div class="p-3 md:p-4 flex-grow">
+                        <span class="text-[9px] md:text-[10px] uppercase font-bold text-blue-600 tracking-wider">Kepemimpinan</span>
+                        <h3 class="font-bold text-slate-800 text-xs md:text-sm mt-1 mb-1 line-clamp-2">Manajemen ASN Modern</h3>
+                        <p class="text-[10px] md:text-xs text-slate-500 italic">BKN RI</p>
+                    </div>
+                </div>
+                <div class="book-card bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+                    <div class="aspect-[3/4] bg-slate-200 flex items-center justify-center p-4">
+                        <i class="fas fa-microchip text-3xl md:text-4xl text-slate-400"></i>
+                    </div>
+                    <div class="p-3 md:p-4 flex-grow">
+                        <span class="text-[9px] md:text-[10px] uppercase font-bold text-green-600 tracking-wider">Inovasi</span>
+                        <h3 class="font-bold text-slate-800 text-xs md:text-sm mt-1 mb-1 line-clamp-2">Smart City: Transformasi Digital</h3>
+                        <p class="text-[10px] md:text-xs text-slate-500 italic">Kemenkominfo</p>
+                    </div>
+                </div>
+                <div class="book-card bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+                    <div class="aspect-[3/4] bg-slate-100 flex items-center justify-center p-4">
+                        <i class="fas fa-feather text-3xl md:text-4xl text-slate-300"></i>
+                    </div>
+                    <div class="p-3 md:p-4 flex-grow">
+                        <span class="text-[9px] md:text-[10px] uppercase font-bold text-amber-600 tracking-wider">Inspirasi</span>
+                        <h3 class="font-bold text-slate-800 text-xs md:text-sm mt-1 mb-1 line-clamp-2">Etos Kerja di Sektor Publik</h3>
+                        <p class="text-[10px] md:text-xs text-slate-500 italic">Pratama J.</p>
+                    </div>
+                </div>
+                <div class="book-card bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+                    <div class="aspect-[3/4] bg-slate-200 flex items-center justify-center p-4">
+                        <i class="fas fa-heart text-3xl md:text-4xl text-slate-400"></i>
+                    </div>
+                    <div class="p-3 md:p-4 flex-grow">
+                        <span class="text-[9px] md:text-[10px] uppercase font-bold text-purple-600 tracking-wider">Kesehatan</span>
+                        <h3 class="font-bold text-slate-800 text-xs md:text-sm mt-1 mb-1 line-clamp-2">Work-Life Balance untuk Pegawai</h3>
+                        <p class="text-[10px] md:text-xs text-slate-500 italic">Dr. Sarah V.</p>
+                    </div>
+                </div>
+                <div class="book-card bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 flex flex-col hidden md:flex">
+                    <div class="aspect-[3/4] bg-slate-100 flex items-center justify-center p-4">
+                        <i class="fas fa-landmark text-3xl md:text-4xl text-slate-300"></i>
+                    </div>
+                    <div class="p-4 flex-grow">
+                        <span class="text-[10px] uppercase font-bold text-red-600 tracking-wider">Sejarah</span>
+                        <h3 class="font-bold text-slate-800 text-sm mt-1 mb-1 line-clamp-2">Perjalanan Kabupaten Tapin</h3>
+                        <p class="text-xs text-slate-500 italic">Arsip Daerah</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Banner Request (New) -->
+    <section class="py-12 bg-blue-900 text-white mb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold serif mb-4">Buku yang Anda cari tidak ada?</h2>
+            <p class="text-blue-100 mb-8 max-w-xl mx-auto">Sampaikan judul buku yang Anda inginkan, kami akan mengusahakannya untuk koleksi selanjutnya.</p>
+            <button onclick="openRequestModal()" class="bg-yellow-500 hover:bg-yellow-400 text-blue-950 px-8 py-3 rounded-full font-bold transition shadow-xl">
+                Ajukan Permintaan Buku
+            </button>
+        </div>
+    </section>
+
+    <!-- Wawasan Section -->
+    <section id="wawasan" class="py-12 md:py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 md:mb-16">
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 serif mb-3">Pojok Edukasi Kantor</h2>
+                <p class="text-slate-600 text-sm md:text-base max-w-2xl mx-auto">Informasi bermanfaat bagi peningkatan kompetensi pegawai dan kenyamanan tamu.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <article class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 group">
+                    <div class="text-blue-600 mb-4 bg-blue-50 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-xl group-hover:scale-110 transition">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-3 leading-snug">Tips Memaksimalkan Waktu Luang di Kantor</h3>
+                    <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed line-clamp-3">Manfaatkan Sudut Literasi saat jam istirahat untuk menyegarkan pikiran melalui bacaan ringan...</p>
+                    <a href="#" class="text-blue-700 font-semibold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">Baca Selengkapnya <i class="fas fa-chevron-right text-[10px]"></i></a>
+                </article>
+
+                <article class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 group">
+                    <div class="text-green-600 mb-4 bg-green-50 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-xl group-hover:scale-110 transition">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-3 leading-snug">Panduan Layanan Publik Setda Tapin</h3>
+                    <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed line-clamp-3">Informasi ringkas mengenai alur layanan bagi tamu yang berkunjung ke Kantor Sekretariat Daerah...</p>
+                    <a href="#" class="text-blue-700 font-semibold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">Baca Selengkapnya <i class="fas fa-chevron-right text-[10px]"></i></a>
+                </article>
+
+                <article class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 group">
+                    <div class="text-amber-600 mb-4 bg-amber-50 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-xl group-hover:scale-110 transition">
+                        <i class="fas fa-coffee"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-3 leading-snug">Fasilitas Ruang Tamu Baca</h3>
+                    <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed line-clamp-3">Mengenal fasilitas pendukung di Ruang Tamu Baca untuk menunjang kenyamanan pengunjung...</p>
+                    <a href="#" class="text-blue-700 font-semibold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">Baca Selengkapnya <i class="fas fa-chevron-right text-[10px]"></i></a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Request Modal -->
+    <div id="requestModal" class="fixed inset-0 modal-overlay p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h3 class="text-xl font-bold text-slate-900 serif">Form Request Buku</h3>
+                <button onclick="closeRequestModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+            </div>
+            <div class="p-6">
+                <form id="bookRequestForm" onsubmit="handleRequestSubmit(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Judul Buku *</label>
+                            <input type="text" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-900 focus:border-transparent outline-none transition" placeholder="Contoh: Manajemen Strategis Sektor Publik">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Penulis / Pengarang</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-900 focus:border-transparent outline-none transition" placeholder="Nama penulis jika tahu">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori</label>
+                            <select class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-900 focus:border-transparent outline-none transition">
+                                <option>Regulasi & Hukum</option>
+                                <option>Manajemen & Organisasi</option>
+                                <option>Teknologi Informasi</option>
+                                <option>Motivasi & Pengembangan Diri</option>
+                                <option>Lainnya</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Status Pemohon</label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="status" checked class="text-blue-900"> <span class="text-sm">Pegawai</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="status" class="text-blue-900"> <span class="text-sm">Tamu</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <button type="submit" class="w-full bg-blue-900 text-white py-4 rounded-xl font-bold hover:bg-blue-800 transition shadow-lg">
+                            Kirim Permintaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Feedback (Hidden by default) -->
+    <div id="successToast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-500 z-[300]">
+        <i class="fas fa-check-circle"></i>
+        <span class="text-sm font-semibold">Permintaan buku berhasil dikirim!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer id="tentang" class="bg-slate-900 text-slate-400 py-12 md:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-10 md:gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="bg-blue-600 text-white p-1 rounded">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <span class="text-xl md:text-2xl font-bold text-white tracking-tight">SULE</span>
+                    </div>
+                    <p class="text-xs md:text-sm leading-relaxed max-w-md">
+                        SULE (Sudut Literasi) adalah fasilitas literasi eksklusif yang dikelola oleh Bagian Organisasi Setda Tapin khusus bagi Pegawai internal dan Tamu yang berkunjung di lingkungan Sekretariat Daerah Kabupaten Tapin.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold mb-6">Kontak & Lokasi</h4>
+                    <ul class="space-y-4 text-xs md:text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt mt-1 text-blue-500"></i>
+                            <span class="leading-relaxed">Ruang Tamu Baca,<br>Kantor Sekretariat Daerah Kabupaten Tapin</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fab fa-instagram text-blue-500"></i>
+                            <span>bagianorganisasi.tapin</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-6">Ikuti Kami</h4>
+                    <div class="flex gap-4">
+                        <a href="https://instagram.com/bagianorganisasi.tapin" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-pink-600 transition" aria-label="Instagram"><i class="fab fa-instagram text-white"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-blue-600 transition" aria-label="Facebook"><i class="fab fa-facebook-f text-white"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-green-600 transition" aria-label="WhatsApp"><i class="fab fa-whatsapp text-white"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 text-center text-[10px] md:text-xs">
+                <p>&copy; 2024 SULE (Sudut Literasi) Kabupaten Tapin. Dipersembahkan oleh Bagian Organisasi Setda Tapin.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        const requestModal = document.getElementById('requestModal');
+        const successToast = document.getElementById('successToast');
+
+        // Mobile Menu Logic
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            const icon = menuToggle.querySelector('i');
+            if (mobileMenu.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                menuToggle.querySelector('i').classList.replace('fa-times', 'fa-bars');
+            });
+        });
+
+        // Request Modal Logic
+        function openRequestModal() {
+            requestModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            if (mobileMenu.classList.contains('active')) {
+                mobileMenu.classList.remove('active');
+                menuToggle.querySelector('i').classList.replace('fa-times', 'fa-bars');
+            }
+        }
+
+        function closeRequestModal() {
+            requestModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function handleRequestSubmit(event) {
+            event.preventDefault();
+            
+            // Animasi loading sederhana
+            const btn = event.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Mengirim...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                closeRequestModal();
+                event.target.reset();
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+
+                // Tampilkan Feedback Berhasil
+                successToast.classList.remove('translate-y-20', 'opacity-0');
+                successToast.classList.add('translate-y-0', 'opacity-100');
+
+                setTimeout(() => {
+                    successToast.classList.add('translate-y-20', 'opacity-0');
+                    successToast.classList.remove('translate-y-0', 'opacity-100');
+                }, 4000);
+            }, 1500);
+        }
+
+        // Close modal on click outside
+        requestModal.addEventListener('click', (e) => {
+            if (e.target === requestModal) closeRequestModal();
+        });
+    </script>
+
+</body>
+</html>
